@@ -40,11 +40,11 @@ Add to `claude_desktop_config.json` (or `.mcp.json` for Claude Code):
 {
   "mcpServers": {
     "adcut-mcp": {
-      "command": "C:\\Users\\kate88\\Documents\\Side-Projects\\adcut-mcp\\.venv\\Scripts\\python.exe",
+      "command": "C:\\path\\to\\adcut-mcp\\.venv\\Scripts\\python.exe",
       "args": ["-m", "adcut_mcp"],
       "env": {
         "WHISPER_API_KEY": "gsk_your_free_groq_key_here",
-        "ADCUT_WORKSPACE_DIR": "C:\\Users\\kate88\\Documents\\Side-Projects\\adcut-mcp\\workspace"
+        "ADCUT_WORKSPACE_DIR": "C:\\path\\to\\adcut-mcp\\workspace"
       }
     }
   }
