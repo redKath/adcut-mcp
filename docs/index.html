@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>adcut-mcp — Claude Video Ad Workflow Demo</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --border: #252b3b;
+      --text: #eef1f7;
+      --muted: #98a2b3;
+      --accent: #6ee7b7;
+      --accent-dim: rgba(110, 231, 183, 0.12);
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header { margin-bottom: 2rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(110, 231, 183, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); max-width: 720px; font-size: 1rem; }
+    .notice {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 10px;
+      color: #fde68a;
+      font-size: 0.88rem;
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.75rem;
+      margin: 1.75rem 0 2.25rem;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .step-num { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .step h3 { font-size: 0.98rem; margin: 0.25rem 0; }
+    .step p { font-size: 0.85rem; color: var(--muted); }
+    h2 { font-size: 1.25rem; margin: 2rem 0 1rem; }
+    .variants {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .card-header h3 { font-size: 1.05rem; }
+    .pill {
+      font-size: 0.74rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .phone-frame {
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 9 / 16;
+      max-height: 480px;
+      margin: 0 auto 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video { width: 100%; height: 100%; object-fit: contain; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .meta strong { color: var(--text); }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-top: 0.75rem;
+    }
+    pre {
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+    .prompt-box {
+      background: #0d1017;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      margin-bottom: 0.85rem;
+    }
+    .prompt-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    ul { padding-left: 1.1rem; font-size: 0.88rem; color: var(--muted); }
+    li { margin-bottom: 0.4rem; }
+    li strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Claude MCP + Whisper + FFmpeg</span>
+      <h1>adcut-mcp — Multi-Hook Ad Workflow Demo</h1>
+      <p class="subtitle">
+        An MCP server that turns a folder of raw UGC &amp; product demo clips into multi-hook
+        9:16 / 4:5 video ads with dead-air removal, reusable brand styling, Dutch/German captions,
+        and plain-language revisions directly from Claude Desktop.
+      </p>
+      <div class="notice">
+        <strong>Sample footage note:</strong> The clips below use royalty-free Pexels vertical stock
+        footage dubbed with synthetic voiceovers (including deliberate 1.2s silent pauses) to demonstrate
+        the real end-to-end Whisper transcription, pause-cutting, `.ass` caption burn-in, and FFmpeg render pipeline.
+      </div>
+    </header>
+
+    <section class="flow" aria-label="Pipeline steps">
+      <div class="step">
+        <div class="step-num">Step 1</div>
+        <h3>Analyze Footage</h3>
+        <p><code>analyze_footage</code> probes each clip and runs Whisper for word-level timestamps.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 2</div>
+        <h3>Generate Variants</h3>
+        <p><code>generate_ad_variant</code> cuts pauses &gt;0.4s, stitches hooks, crops 9:16/4:5, and burns `.ass` captions.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 3</div>
+        <h3>Save JSON EDL</h3>
+        <p>Every export writes a lightweight Edit Decision List separating creative choices from rendering.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 4</div>
+        <h3>Plain-Language Revisions</h3>
+        <p><code>swap_clip</code> &amp; <code>trim_clip</code> update the JSON EDL and re-render in seconds.</p>
+      </div>
+    </section>
+
+    <h2>Rendered 9:16 Outputs (Live Run from Claude Desktop)</h2>
+    <section class="variants">
+      <article class="card">
+        <div class="card-header">
+          <h3>Variant 1 — Problem Hook</h3>
+          <span class="pill">9:16 &bull; Dutch .ass &bull; Trimmed -2s</span>
+        </div>
+        <div class="phone-frame">
+          <video controls preload="metadata" playsinline>
+            <source src="media/variant_1.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <p class="meta">
+          <strong>Clip order:</strong> <code>01_hook_problem.mp4</code> &rarr; <code>03_demo_and_cta.mp4</code><br />
+          <strong>Revisions applied:</strong> <code>cut_pauses=true</code> (&gt;0.4s removed), plus live
+          <code>trim_clip</code> shortening the product demo end by 2.0s.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h3>Variant 2 — Curiosity Hook</h3>
+          <span class="pill">9:16 &bull; Dutch .ass</span>
+        </div>
+        <div class="phone-frame">
+          <video controls preload="metadata" playsinline>
+            <source src="media/variant_2.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <p class="meta">
+          <strong>Clip order:</strong> <code>02_hook_curiosity.mp4</code> &rarr; <code>03_demo_and_cta.mp4</code><br />
+          <strong>Revisions applied:</strong> Same product demo/CTA paired with an alternate opening hook and
+          Dutch captions burned from reusable brand config.
+        </p>
+      </article>
+    </section>
+
+    <h2>Prompts &amp; Saved JSON EDL</h2>
+    <section class="two-col">
+      <div class="card">
+        <div class="prompt-box">
+          <div class="prompt-label">Prompt 1 — Analyze &amp; Export 2 Hook Variants</div>
+          "Analyze the raw_clips folder. Then create two 9:16 ad variants with cut_pauses enabled and
+          natural Dutch captions: variant_1 (01_hook_problem.mp4 + 03_demo_and_cta.mp4) and
+          variant_2 (02_hook_curiosity.mp4 + 03_demo_and_cta.mp4)."
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-label">Prompt 2 — Conversational Revision (No Code)</div>
+          "On variant_1, shorten the product demo clip by 2 seconds at the end and re-export."
+        </div>
+        <ul>
+          <li><strong>Automates reliably:</strong> transcription, pause cutting, 9:16 &amp; 4:5 framing, brand `.ass` captions, and EDL re-renders.</li>
+          <li><strong>Human review recommended:</strong> final creative hook choice, Dutch/German copy nuance, and pacing feel.</li>
+          <li><strong>Recurring cost:</strong> ~$5–$15/mo (Whisper API + Claude usage; FFmpeg runs locally with $0 per-video SaaS fees).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="prompt-label" style="margin-bottom: 0.5rem;">Saved EDL — workspace/projects/variant_1.edl.json</div>
+        <pre>{
+  "project_id": "variant_1",
+  "source_folder": "raw_clips",
+  "clips": [
+    { "clip_name": "01_hook_problem.mp4", "trim_start_sec": 0.0, "trim_end_sec": 0.0 },
+    { "clip_name": "03_demo_and_cta.mp4", "trim_start_sec": 0.0, "trim_end_sec": 2.0 }
+  ],
+  "cut_pauses": true,
+  "silence_threshold_sec": 0.4,
+  "aspect_ratio": "9:16",
+  "brand": {
+    "font_name": "Arial",
+    "font_size": 64,
+    "primary_color_ass": "&amp;H00FFFFFF",
+    "outline_color_ass": "&amp;H00000000"
+  }
+}</pre>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
